@@ -262,33 +262,29 @@ export class ImageManagerSettingTab extends PluginSettingTab {
     );
     convertSection.addClass('image-manager-settings-section--convert');
 
-    new Setting(convertSection)
-      .setName(copy.settings.defaultQualityName)
-      .setDesc(copy.settings.defaultQualityDesc)
-      .addSlider((slider) =>
-        slider
-          .setLimits(1, 100, 1)
-          .setValue(settings.defaultQuality)
-          .onChange(async (value) => {
-            await this.updateSettings((draft) => {
-              draft.defaultQuality = value;
-            });
-          })
-      );
+    this.createQualitySetting(
+      convertSection,
+      copy.settings.defaultQualityName,
+      copy.settings.defaultQualityDesc,
+      settings.defaultQuality,
+      async (value) => {
+        await this.updateSettings((draft) => {
+          draft.defaultQuality = value;
+        });
+      }
+    );
 
-    new Setting(convertSection)
-      .setName(copy.settings.compressionQualityName)
-      .setDesc(copy.settings.compressionQualityDesc)
-      .addSlider((slider) =>
-        slider
-          .setLimits(1, 100, 1)
-          .setValue(settings.compressionQuality)
-          .onChange(async (value) => {
-            await this.updateSettings((draft) => {
-              draft.compressionQuality = value;
-            });
-          })
-      );
+    this.createQualitySetting(
+      convertSection,
+      copy.settings.compressionQualityName,
+      copy.settings.compressionQualityDesc,
+      settings.compressionQuality,
+      async (value) => {
+        await this.updateSettings((draft) => {
+          draft.compressionQuality = value;
+        });
+      }
+    );
 
     new Setting(convertSection)
       .setName(copy.settings.enableAutoConvertName)
@@ -636,6 +632,48 @@ export class ImageManagerSettingTab extends PluginSettingTab {
     const preview = containerEl.createDiv({ cls: 'image-manager-settings-preview' });
     preview.createEl('div', { cls: 'image-manager-settings-preview__label', text: label });
     return preview.createDiv({ cls: 'image-manager-settings-preview__value' });
+  }
+
+  private createQualitySetting(
+    containerEl: HTMLElement,
+    name: string,
+    description: string,
+    value: number,
+    onChange: (value: number) => Promise<void>
+  ): void {
+    const setting = new Setting(containerEl).setName(name).setDesc(description);
+    let valueEl: HTMLElement | null = null;
+
+    setting.settingEl.addClass('image-manager-settings-quality');
+    setting.addSlider((slider) => {
+      const setDisplayFormat: unknown = Reflect.get(slider, 'setDisplayFormat');
+      const setDynamicTooltip: unknown = Reflect.get(slider, 'setDynamicTooltip');
+
+      if (typeof setDisplayFormat === 'function') {
+        setDisplayFormat.call(slider, (nextValue: number) => this.formatQualityValue(nextValue));
+      }
+
+      if (typeof setDynamicTooltip === 'function') {
+        setDynamicTooltip.call(slider);
+      }
+
+      slider
+        .setLimits(1, 100, 1)
+        .setValue(value)
+        .onChange(async (nextValue) => {
+          valueEl?.setText(this.formatQualityValue(nextValue));
+          await onChange(nextValue);
+        });
+    });
+
+    valueEl = setting.controlEl.createSpan({
+      cls: 'image-manager-settings-quality__value',
+      text: this.formatQualityValue(value)
+    });
+  }
+
+  private formatQualityValue(value: number): string {
+    return `${value}%`;
   }
 
   private createExampleRow(

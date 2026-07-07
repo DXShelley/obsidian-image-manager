@@ -153,4 +153,48 @@ describe('ImageManagerSettingTab', () => {
     expect(debugToggleIndex).toBeGreaterThan(diagnosticsIndex);
     expect(editorIndex).toBeGreaterThan(debugToggleIndex);
   });
+
+  it('shows and updates visible percent values for quality sliders', async () => {
+    const sliders: Array<{
+      setting: Setting;
+      displayFormat?: (value: number) => string;
+      onChange?: (value: number) => unknown;
+    }> = [];
+
+    vi.spyOn(Setting.prototype, 'addSlider').mockImplementation(function (callback) {
+      const sliderRecord: (typeof sliders)[number] = {
+        setting: this
+      };
+      const slider = {
+        setLimits: vi.fn(() => slider),
+        setDynamicTooltip: vi.fn(() => slider),
+        setDisplayFormat: vi.fn((format: (value: number) => string) => {
+          sliderRecord.displayFormat = format;
+          return slider;
+        }),
+        setValue: vi.fn(() => slider),
+        onChange: vi.fn((handler: (value: number) => unknown) => {
+          sliderRecord.onChange = handler;
+          return slider;
+        })
+      };
+
+      sliders.push(sliderRecord);
+      callback(slider as never);
+      return this;
+    });
+
+    createSettingTab().display();
+
+    expect(sliders).toHaveLength(2);
+    expect(sliders.map((slider) => Array.from(slider.setting.controlEl.children).at(-1)?.textContent)).toEqual([
+      '80%',
+      '80%'
+    ]);
+    expect(sliders.map((slider) => slider.displayFormat?.(75))).toEqual(['75%', '75%']);
+
+    await sliders[0].onChange?.(73);
+
+    expect(Array.from(sliders[0].setting.controlEl.children).at(-1)?.textContent).toBe('73%');
+  });
 });

@@ -1,8 +1,14 @@
+interface MockElementOptions {
+  readonly cls?: string;
+  readonly text?: string;
+}
+
 class MockElement {
   value = '';
   textContent = '';
   title = '';
   type = '';
+  readonly children: MockElement[] = [];
 
   addClass(): this {
     return this;
@@ -16,16 +22,31 @@ class MockElement {
     return this;
   }
 
-  createEl(): MockElement {
-    return new MockElement();
+  createEl(_tag?: string, options?: MockElementOptions): MockElement {
+    const child = new MockElement();
+    if (options?.text) {
+      child.textContent = options.text;
+    }
+    this.children.push(child);
+    return child;
   }
 
-  createDiv(): MockElement {
-    return new MockElement();
+  createDiv(options?: MockElementOptions): MockElement {
+    const child = new MockElement();
+    if (options?.text) {
+      child.textContent = options.text;
+    }
+    this.children.push(child);
+    return child;
   }
 
-  createSpan(): MockElement {
-    return new MockElement();
+  createSpan(options?: MockElementOptions): MockElement {
+    const child = new MockElement();
+    if (options?.text) {
+      child.textContent = options.text;
+    }
+    this.children.push(child);
+    return child;
   }
 
   querySelectorAll(): MockElement[] {
@@ -154,6 +175,10 @@ export async function requestUrl(): Promise<{
 
 export class Setting {
   settingEl = new MockElement();
+  infoEl = new MockElement();
+  nameEl = new MockElement();
+  descEl = new MockElement();
+  controlEl = new MockElement();
 
   constructor(_containerEl: unknown) {}
 
@@ -240,12 +265,14 @@ export class Setting {
   addSlider(callback: (slider: {
     setLimits: (min: number, max: number, step: number) => unknown;
     setDynamicTooltip: () => unknown;
+    setDisplayFormat: (format: (value: number) => string) => unknown;
     setValue: (value: number) => unknown;
     onChange: (handler: (value: number) => unknown) => unknown;
   }) => unknown): this {
     const slider = {
       setLimits: () => slider,
       setDynamicTooltip: () => slider,
+      setDisplayFormat: () => slider,
       setValue: () => slider,
       onChange: () => slider
     };

@@ -84,6 +84,25 @@
   border-top: 0;
 }
 
+.image-manager-settings-quality .setting-item-control {
+  gap: 10px;
+}
+
+.image-manager-settings-quality__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 3px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
 .image-manager-settings-code-input {
   font-family: var(--font-monospace);
 }
@@ -375,6 +394,10 @@
   .image-manager-settings-rule-setting textarea,
   .image-manager-settings-threshold__input {
     width: 100%;
+  }
+
+  .image-manager-settings-quality .setting-item-control {
+    flex-wrap: wrap;
   }
 }
 
