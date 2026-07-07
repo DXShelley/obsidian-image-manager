@@ -105,6 +105,54 @@ button:focus-visible {
   margin: 0 auto;
 }
 
+main {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 20px;
+  width: min(1320px, 100%);
+  margin: 0 auto;
+  align-items: start;
+}
+
+main > .section {
+  grid-column: 2;
+  width: 100%;
+}
+
+.side-nav {
+  position: sticky;
+  top: 50vh;
+  z-index: 20;
+  display: grid;
+  grid-column: 1;
+  grid-row: 1 / span 99;
+  gap: 8px;
+  align-self: start;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(19, 29, 33, 0.78);
+  box-shadow: var(--shadow);
+  transform: translateY(-50%);
+  backdrop-filter: blur(14px);
+}
+
+.side-nav a {
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.side-nav a:hover {
+  color: var(--text);
+  border-color: var(--line);
+  background: rgba(238, 244, 243, 0.06);
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -258,6 +306,7 @@ h3 {
   font-weight: 700;
   line-height: 1.06;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 h1 {
@@ -274,12 +323,22 @@ h3 {
   font-size: 1.24rem;
 }
 
+.semantic-phrase {
+  display: inline-block;
+}
+
+.semantic-soft-phrase {
+  display: inline;
+}
+
 .hero-text,
 .section-heading p:last-child,
 .feature-card p:last-child,
 .detail-card p:last-child,
 .workflow-step p,
 .status-card p,
+.related-card p:last-child,
+.related-optionality,
 .install-copy p:last-child,
 .support-copy p,
 .support-card p,
@@ -350,6 +409,7 @@ h3 {
 .detail-card,
 .workflow-step,
 .status-card,
+.related-card,
 .visual-panel,
 .terminal-card,
 .philosophy-card {
@@ -472,20 +532,29 @@ h3 {
 }
 
 .section-heading {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 16px;
+  width: 100%;
   margin-bottom: 26px;
+}
+
+.section-heading h2 {
+  max-width: min(100%, 18em);
 }
 
 .section-heading-compact {
   margin-bottom: 16px;
 }
 
+.section-heading-compact h3 {
+  max-width: min(100%, 22em);
+}
+
 .feature-grid,
 .detail-grid,
 .workflow-grid,
-.status-grid {
+.status-grid,
+.related-grid {
   display: grid;
   gap: 18px;
 }
@@ -497,6 +566,10 @@ h3 {
 .detail-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 18px;
+}
+
+.related-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .workflow-grid {
@@ -511,7 +584,8 @@ h3 {
 .detail-card,
 .workflow-step,
 .status-card,
-.philosophy-card {
+.philosophy-card,
+.related-card {
   padding: 24px;
   border-radius: var(--radius-lg);
 }
@@ -523,8 +597,68 @@ h3 {
 .feature-card h3,
 .detail-card h3,
 .workflow-step h3,
-.status-card h3 {
+.status-card h3,
+.related-card h3 {
   margin-bottom: 14px;
+}
+
+.related-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.related-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(114, 210, 187, 0.1), transparent 42%);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.related-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  background: var(--surface-strong);
+}
+
+.related-card:hover::after {
+  opacity: 1;
+}
+
+.related-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.related-card-top .feature-meta {
+  margin: 0;
+}
+
+.related-card-top span,
+.related-optionality {
+  border-radius: 999px;
+  background: rgba(238, 244, 243, 0.06);
+}
+
+.related-card-top span {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.related-optionality {
+  padding: 10px 12px;
+  margin: 0;
+  color: var(--text);
+  line-height: 1.55;
 }
 
 .workflow-section {
@@ -571,11 +705,12 @@ h3 {
 }
 
 .philosophy-card blockquote {
-  max-width: 24ch;
+  max-width: min(100%, 18em);
   font-size: clamp(1.4rem, 3vw, 2rem);
   font-weight: 600;
   line-height: 1.18;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .philosophy-card p {
@@ -721,8 +856,24 @@ pre {
   }
 
   .detail-grid,
+  .related-grid,
   .status-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1080px) {
+  main {
+    display: block;
+    width: 100%;
+  }
+
+  main > .section {
+    width: min(1140px, 100%);
+  }
+
+  .side-nav {
+    display: none;
   }
 }
 
@@ -737,6 +888,7 @@ pre {
   .install-panel,
   .feature-grid,
   .detail-grid,
+  .related-grid,
   .support-grid,
   .workflow-grid,
   .status-grid {
@@ -782,6 +934,10 @@ pre {
   }
 
   .status-top {
+    flex-direction: column;
+  }
+
+  .related-card-top {
     flex-direction: column;
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { getSiteConfig, type SiteLocale } from './config/site';
 
 function getPublicAssetUrl(path: string): string {
@@ -8,6 +8,36 @@ function getPublicAssetUrl(path: string): string {
 function getPageDocument(): Document {
   const { document } = window;
   return document;
+}
+
+function renderSemanticText(text: string, preservePhrases = true): ReactNode {
+  const parts = text.split('|');
+  if (parts.length === 1) {
+    return text;
+  }
+
+  if (!preservePhrases) {
+    return (
+      <>
+        {parts.map((part, index) => (
+          <span className="semantic-soft-phrase" key={`${part}-${index}`}>
+            {part}
+            {index < parts.length - 1 ? <wbr /> : null}
+          </span>
+        ))}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {parts.map((part, index) => (
+        <span className="semantic-phrase" key={`${part}-${index}`}>
+          {part}
+        </span>
+      ))}
+    </>
+  );
 }
 
 function App(): ReactElement {
@@ -81,10 +111,18 @@ function App(): ReactElement {
       </header>
 
       <main>
+        <aside className="side-nav" aria-label={`${siteConfig.nav.ariaLabel}侧栏`}>
+          {siteConfig.nav.items.map((item) => (
+            <a href={item.href} key={item.href}>
+              {item.label}
+            </a>
+          ))}
+        </aside>
+
         <section className="hero section" id="hero">
           <div className="hero-copy reveal">
             <p className="eyebrow">{siteConfig.hero.badge}</p>
-            <h1>{siteConfig.hero.title}</h1>
+            <h1>{renderSemanticText(siteConfig.hero.title)}</h1>
             <p className="hero-text">{siteConfig.hero.subtitle}</p>
             <div className="cta-row">
               <a className="button button-primary" href={siteConfig.hero.primaryCta.href}>
@@ -98,8 +136,8 @@ function App(): ReactElement {
             <ul className="stats" aria-label={siteConfig.sections.status.eyebrow}>
               {siteConfig.stats.map((item) => (
                 <li key={item.label}>
-                  <strong>{item.value}</strong>
-                  <span>{item.label}</span>
+                  <strong>{renderSemanticText(item.value)}</strong>
+                  <span>{renderSemanticText(item.label)}</span>
                 </li>
               ))}
             </ul>
@@ -109,11 +147,11 @@ function App(): ReactElement {
             <div className="ghost-version">{siteConfig.version}</div>
             <article className="visual-panel visual-panel-primary">
               <span className="panel-tag">{siteConfig.hero.panelTag}</span>
-              <h2>{siteConfig.hero.panelTitle}</h2>
+              <h2>{renderSemanticText(siteConfig.hero.panelTitle)}</h2>
               <p>{siteConfig.hero.panelBody}</p>
               <div className="command-strip">
                 {siteConfig.hero.commandStrip.map((item) => (
-                  <span key={item}>{item}</span>
+                  <span key={item}>{renderSemanticText(item)}</span>
                 ))}
               </div>
             </article>
@@ -125,7 +163,7 @@ function App(): ReactElement {
               </div>
               <ul className="rail-list">
                 {siteConfig.hero.railItems.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{renderSemanticText(item)}</li>
                 ))}
               </ul>
             </article>
@@ -135,7 +173,7 @@ function App(): ReactElement {
         <section className="section" id="features">
           <div className="section-heading reveal">
             <p className="eyebrow">{siteConfig.sections.features.eyebrow}</p>
-            <h2>{siteConfig.sections.features.title}</h2>
+            <h2>{renderSemanticText(siteConfig.sections.features.title)}</h2>
           </div>
 
           <div className="feature-grid">
@@ -145,8 +183,8 @@ function App(): ReactElement {
                 key={item.title}
               >
                 <p className="feature-meta">{item.meta}</p>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
+                <h3>{renderSemanticText(item.title)}</h3>
+                <p>{renderSemanticText(item.description, false)}</p>
               </article>
             ))}
           </div>
@@ -155,8 +193,8 @@ function App(): ReactElement {
             {siteConfig.detailCards.map((item, index) => (
               <article className={`detail-card reveal reveal-delay-${(index % 3) + 1}`} key={item.title}>
                 <p className="eyebrow eyebrow-compact">{item.eyebrow}</p>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
+                <h3>{renderSemanticText(item.title)}</h3>
+                <p>{renderSemanticText(item.body, false)}</p>
               </article>
             ))}
           </div>
@@ -164,13 +202,13 @@ function App(): ReactElement {
           <article className="philosophy-card reveal reveal-delay-2">
             <div className="section-heading section-heading-compact">
               <p className="eyebrow eyebrow-compact">{siteConfig.sections.philosophy.eyebrow}</p>
-              <h3>{siteConfig.sections.philosophy.title}</h3>
+              <h3>{renderSemanticText(siteConfig.sections.philosophy.title)}</h3>
             </div>
-            <blockquote>{siteConfig.philosophy.quote}</blockquote>
-            <p>{siteConfig.philosophy.body}</p>
+            <blockquote>{renderSemanticText(siteConfig.philosophy.quote)}</blockquote>
+            <p>{renderSemanticText(siteConfig.philosophy.body, false)}</p>
             <div className="philosophy-points">
               {siteConfig.philosophy.points.map((item) => (
-                <span key={item}>{item}</span>
+                <span key={item}>{renderSemanticText(item)}</span>
               ))}
             </div>
           </article>
@@ -179,15 +217,15 @@ function App(): ReactElement {
         <section className="section workflow-section" id="workflow">
           <div className="section-heading reveal">
             <p className="eyebrow">{siteConfig.sections.workflow.eyebrow}</p>
-            <h2>{siteConfig.sections.workflow.title}</h2>
+            <h2>{renderSemanticText(siteConfig.sections.workflow.title)}</h2>
           </div>
 
           <div className="workflow-grid">
             {siteConfig.workflow.map((item, index) => (
               <article className={`workflow-step reveal reveal-delay-${(index % 4) + 1}`} key={item.step}>
                 <span className="step-index">{item.step}</span>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
+                <h3>{renderSemanticText(item.title)}</h3>
+                <p>{renderSemanticText(item.description, false)}</p>
               </article>
             ))}
           </div>
@@ -196,21 +234,21 @@ function App(): ReactElement {
         <section className="section status-section" id="status">
           <div className="section-heading reveal">
             <p className="eyebrow">{siteConfig.sections.status.eyebrow}</p>
-            <h2>{siteConfig.sections.status.title}</h2>
+            <h2>{renderSemanticText(siteConfig.sections.status.title)}</h2>
           </div>
 
           <div className="status-grid">
             {siteConfig.status.map((item, index) => (
               <article className={`status-card reveal reveal-delay-${(index % 4) + 1}`} key={item.title}>
                 <div className="status-top">
-                  <h3>{item.title}</h3>
+                  <h3>{renderSemanticText(item.title)}</h3>
                   <span className={`status-badge status-${item.status}`}>
                     {item.status === 'implemented'
                       ? siteConfig.statusLabels.implemented
                       : siteConfig.statusLabels.planned}
                   </span>
                 </div>
-                <p>{item.description}</p>
+                <p>{renderSemanticText(item.description, false)}</p>
               </article>
             ))}
           </div>
@@ -220,8 +258,8 @@ function App(): ReactElement {
           <div className="install-panel reveal">
             <div className="install-copy">
               <p className="eyebrow">{siteConfig.sections.install.eyebrow}</p>
-              <h2>{siteConfig.install.title}</h2>
-              <p>{siteConfig.install.note}</p>
+              <h2>{renderSemanticText(siteConfig.install.title)}</h2>
+              <p>{renderSemanticText(siteConfig.install.note, false)}</p>
             </div>
 
             <div className="terminal-card" role="presentation">
@@ -237,12 +275,33 @@ function App(): ReactElement {
           </div>
         </section>
 
+        <section className="section links-section" id="links">
+          <div className="section-heading reveal">
+            <p className="eyebrow">{siteConfig.sections.links.eyebrow}</p>
+            <h2>{renderSemanticText(siteConfig.sections.links.title)}</h2>
+          </div>
+
+          <div className="related-grid">
+            {siteConfig.links.map((item, index) => (
+              <a className={`related-card reveal reveal-delay-${(index % 3) + 1}`} href={item.href} key={item.title}>
+                <div className="related-card-top">
+                  <p className="feature-meta">{item.meta}</p>
+                  <span>{item.relation}</span>
+                </div>
+                <h3>{renderSemanticText(item.title)}</h3>
+                <p className="related-optionality">{renderSemanticText(item.optionality, false)}</p>
+                <p>{renderSemanticText(item.description, false)}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section className="section support-section" id="support">
           <div className="support-panel reveal">
             <div className="support-copy">
               <p className="eyebrow">{siteConfig.sections.support.eyebrow}</p>
-              <h2>{siteConfig.support.title}</h2>
-              <p>{siteConfig.support.body}</p>
+              <h2>{renderSemanticText(siteConfig.support.title)}</h2>
+              <p>{renderSemanticText(siteConfig.support.body, false)}</p>
             </div>
 
             <div className="support-grid" aria-label={siteConfig.sections.support.eyebrow}>
@@ -251,8 +310,8 @@ function App(): ReactElement {
                   <div className="support-image-frame">
                     <img src={getPublicAssetUrl(item.image)} alt={item.alt} loading="lazy" />
                   </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
+                  <h3>{renderSemanticText(item.title)}</h3>
+                  <p>{renderSemanticText(item.description, false)}</p>
                 </article>
               ))}
             </div>
