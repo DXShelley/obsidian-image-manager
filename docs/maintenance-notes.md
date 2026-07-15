@@ -50,6 +50,9 @@
 - `main` 上可能存在只影响发布面的热修复；从 `develop` 同步发布文件到 `main` 前，先比较 `git diff main develop -- <发布面文件>`，必要时先把 `main` 的热修复补回 `develop`，避免发布回退，例如网站支持图片 URL 的 `BASE_URL` 处理和 Vite 稳定 asset 文件名配置。
 - `manifest.json.description` 不写 `Obsidian`；避免直接 style 赋值和原生 heading；`minAppVersion` 要与实际 API 使用一致。
 - `isDesktopOnly` 只保留必要标注，必须与 Node / Electron API 依赖保持一致。
+- 社区插件的实际安装/展示版本取决于客户端兼容性，不只取决于 README 或仓库根目录的 `manifest.json`：若客户端版本低于最新 `manifest.json.minAppVersion`，Obsidian 会查 `versions.json` 并回退到最新兼容版本，再下载该版本对应 GitHub Release 的 `manifest.json`、`main.js` 与 `styles.css`。
+- 排查“README 已更新但客户端仍显示旧版本”时，先比较客户端版本、根目录 `manifest.json.minAppVersion` 和 `versions.json`。历史案例中，`4.0.3` 至 `4.0.8` 要求 `1.13.1`，而 `4.0.2` 仍要求 `0.15.0`，因此低于 `1.13.1` 的客户端会回退并显示 `4.0.2`；此案例不代表当前版本要求。
+- GitHub Release、Obsidian 官方目录和第三方插件页的索引/缓存刷新并不同步。遇到目录页面落后于 GitHub Release 时，先升级到当前版本要求的 Obsidian、重启客户端并在“社区插件”中检查更新；仍无法更新时，可从目标 GitHub Release 下载 `manifest.json`、`main.js`、`styles.css`，覆盖 Vault 的 `.obsidian/plugins/note-image-manager/` 后重启 Obsidian。
 
 ## 支持与付款
 
